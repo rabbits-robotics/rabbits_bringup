@@ -1,8 +1,9 @@
 """
 gamma を偽ファーム（rabbits_sim）で動かし、rviz のモデルで指令を確かめる.
 
-偽ファーム → robot_bridge（device = pty のリンク）→ robot_state_publisher → rviz、操作は gamepad か game_client。
-実機は gamma.launch.py（device を実機のポートに替えるだけ）。
+偽ファーム → robot_bridge（device = pty のリンク）→ rabbits_gui の gamma_rviz.launch.py
+（Command / Actual の 2 体: ミキサー × 2 + robot_state_publisher × 2 + imu_footprint_node + rviz2）、
+操作は gamepad か game_client。実機は gamma.launch.py（device を実機のポートに替えるだけ）。
 """
 import os
 
@@ -13,11 +14,8 @@ from launch.actions import (
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import (
-    Command, EqualsSubstitution, FindExecutable, LaunchConfiguration, PathJoinSubstitution)
+from launch.substitutions import EqualsSubstitution, LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
-from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
@@ -29,6 +27,8 @@ def generate_launch_description():
         get_package_share_directory('rabbits_description'), 'config', 'gamma_linkage.yaml')
     interface_launch = os.path.join(
         get_package_share_directory('rabbits_interface'), 'launch')
+    gui_launch = os.path.join(
+        get_package_share_directory('rabbits_gui'), 'launch', 'gamma_rviz.launch.py')
 
     args = [
         DeclareLaunchArgument(
@@ -75,36 +75,15 @@ def generate_launch_description():
             name='robot_bridge',
             output='screen',
             parameters=[bridge_config, {'device': LaunchConfiguration('link_path')}],
-            remappings=[('joint_states', 'motor_joint_states')],  # ミキサーが派生関節を足して joint_states へ
+            # Actual は motor_joint_states、Command は motor_commands（rabbits_gui のミキサーへ）
+            remappings=[('joint_states', 'motor_joint_states')],
         )],
     )
 
-    # 脚リンクの派生関節（バー・連結リンク）を足すミキサー。/joint_states の発行元はこれだけ
-    linkage_node = Node(
-        package='rabbits_description',
-        executable='linkage_state_publisher',
-        name='linkage_state_publisher',
-        output='screen',
-        parameters=[linkage_config],
-    )
-
-    xacro_path = PathJoinSubstitution([
-        FindPackageShare('rabbits_description'), 'urdf', 'gamma', 'gamma.xacro'])
-    robot_state_publisher = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        output='both',
-        parameters=[{'robot_description': ParameterValue(
-            Command([FindExecutable(name='xacro'), ' ', xacro_path]), value_type=str)}],
-    )
-
-    rviz_node = Node(
-        package='rviz2',
-        executable='rviz2',
-        name='rviz2',
-        arguments=['-d', PathJoinSubstitution([
-            FindPackageShare('rabbits_bringup'), 'rviz', 'gamma.rviz'])],
-        condition=IfCondition(LaunchConfiguration('rviz')),
+    # Command / Actual の 2 体表示（ミキサー × 2 + robot_state_publisher × 2 + imu_footprint_node + rviz2）
+    gui = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(gui_launch),
+        launch_arguments={'rviz': LaunchConfiguration('rviz')}.items(),
     )
 
     gamepad = IncludeLaunchDescription(
@@ -118,5 +97,4 @@ def generate_launch_description():
     )
 
     return LaunchDescription(
-        args + [fake_node, stop_on_fake_exit, bridge_node, linkage_node, robot_state_publisher,
-                rviz_node, gamepad, game_client])
+        args + [fake_node, stop_on_fake_exit, bridge_node, gui, gamepad, game_client])

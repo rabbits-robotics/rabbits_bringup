@@ -2,6 +2,7 @@
 gamma の実機を動かす: robot_bridge（実機のシリアル）+ 操作ノード（+ 任意で rviz）.
 
 偽ファームで動かすときは gamma_sim.launch.py。構成の違いは device だけ。
+rviz:=true のときは rabbits_gui の gamma_rviz.launch.py（Command / Actual の 2 体表示）を include する。
 """
 import os
 
@@ -10,11 +11,8 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import (
-    Command, EqualsSubstitution, FindExecutable, LaunchConfiguration, PathJoinSubstitution)
+from launch.substitutions import EqualsSubstitution, LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
-from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
@@ -22,6 +20,8 @@ def generate_launch_description():
         get_package_share_directory('rabbits_bridge'), 'config', 'gamma.yaml')
     interface_launch = os.path.join(
         get_package_share_directory('rabbits_interface'), 'launch')
+    gui_launch = os.path.join(
+        get_package_share_directory('rabbits_gui'), 'launch', 'gamma_rviz.launch.py')
 
     args = [
         DeclareLaunchArgument(
@@ -32,15 +32,12 @@ def generate_launch_description():
             description='操作の入力: gamepad | game_client | none'),
         DeclareLaunchArgument(
             'rviz', default_value='false',
-            description='robot_state_publisher と rviz2 も起動してモデルを見る'),
+            description='rabbits_gui の 2 体表示（ミキサー + robot_state_publisher + rviz2）も起動する'),
         DeclareLaunchArgument('gamepad', default_value='dualshock4'),
     ]
     input_is = {name: IfCondition(EqualsSubstitution(LaunchConfiguration('input'), name))
                 for name in ('gamepad', 'game_client')}
     with_rviz = IfCondition(LaunchConfiguration('rviz'))
-
-    linkage_config = os.path.join(
-        get_package_share_directory('rabbits_description'), 'config', 'gamma_linkage.yaml')
 
     # rviz 無し: bridge が joint_states を直接出す
     bridge_node = Node(
@@ -51,7 +48,7 @@ def generate_launch_description():
         parameters=[bridge_config, {'device': LaunchConfiguration('device')}],
         condition=UnlessCondition(LaunchConfiguration('rviz')),
     )
-    # rviz あり: bridge → motor_joint_states → ミキサー（脚リンクの派生関節を足す）→ joint_states
+    # rviz あり: bridge → motor_joint_states（Actual）/ motor_commands（Command）→ rabbits_gui のミキサー × 2
     bridge_node_for_rviz = Node(
         package='rabbits_bridge',
         executable='robot_bridge_node',
@@ -61,31 +58,8 @@ def generate_launch_description():
         remappings=[('joint_states', 'motor_joint_states')],
         condition=with_rviz,
     )
-    linkage_node = Node(
-        package='rabbits_description',
-        executable='linkage_state_publisher',
-        name='linkage_state_publisher',
-        output='screen',
-        parameters=[linkage_config],
-        condition=with_rviz,
-    )
-
-    xacro_path = PathJoinSubstitution([
-        FindPackageShare('rabbits_description'), 'urdf', 'gamma', 'gamma.xacro'])
-    robot_state_publisher = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        output='both',
-        parameters=[{'robot_description': ParameterValue(
-            Command([FindExecutable(name='xacro'), ' ', xacro_path]), value_type=str)}],
-        condition=with_rviz,
-    )
-    rviz_node = Node(
-        package='rviz2',
-        executable='rviz2',
-        name='rviz2',
-        arguments=['-d', PathJoinSubstitution([
-            FindPackageShare('rabbits_bringup'), 'rviz', 'gamma.rviz'])],
+    gui = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(gui_launch),
         condition=with_rviz,
     )
 
@@ -100,5 +74,4 @@ def generate_launch_description():
     )
 
     return LaunchDescription(
-        args + [bridge_node, bridge_node_for_rviz, linkage_node, robot_state_publisher, rviz_node,
-                gamepad, game_client])
+        args + [bridge_node, bridge_node_for_rviz, gui, gamepad, game_client])

@@ -27,3 +27,7 @@ repositories:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_sim.git
     version: main
+  rabbits_gui:
+    type: git
+    url: https://github.com/rabbits-robotics/rabbits_gui.git
+    version: main
