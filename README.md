@@ -28,7 +28,6 @@ ros2 launch rabbits_bringup gamma.launch.py device:=/dev/serial/by-id/usb-FTDI_F
 | `input` | `gamepad` | `gamepad`（joy_linux + gamepad_node）/ `game_client` / `none` |
 | `rviz` | sim: `true`、実機: `false` | rviz2 を起動する（実機では 2 体表示の一式ごと） |
 | `link_path`（sim） | `/tmp/gamma_fake` | 偽ファームの pty へのリンク。bridge の `device` に渡す |
-| `follow_neck_pitch_roll`（sim） | `false` | 偽ファームが首の Pitch / Roll を指令に追従させる（確認用。実機のファームは機構決定まで送らない） |
 | `device`（実機） | `/dev/ttyUSB0` | ファームのシリアル |
 | `gamepad` | `dualshock4` | 軸とボタンの番号の組（rabbits_interface の `config/gamepad/<名前>.yaml`。`onefun_ps4` など） |
 

@@ -40,9 +40,6 @@ def generate_launch_description():
             'link_path', default_value='/tmp/gamma_fake',
             description='偽ファームの pty へのシンボリックリンク（robot_bridge の device）'),
         DeclareLaunchArgument(
-            'follow_neck_pitch_roll', default_value='false',
-            description='偽ファームが首の Pitch / Roll を指令に追従させる（確認用。実機のファームは送らない）'),
-        DeclareLaunchArgument(
             'gamepad', default_value='dualshock4',
             description='gamepad の軸とボタンの番号の組（rabbits_interface の config/gamepad/<名前>.yaml）'),
     ]
@@ -56,7 +53,6 @@ def generate_launch_description():
         output='screen',
         parameters=[sim_config, linkage_config, {
             'link_path': LaunchConfiguration('link_path'),
-            'follow_neck_pitch_roll': LaunchConfiguration('follow_neck_pitch_roll'),
         }],
     )
 
