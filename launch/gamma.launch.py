@@ -26,7 +26,7 @@ def generate_launch_description():
     args = [
         DeclareLaunchArgument(
             'device', default_value='/dev/ttyUSB0',
-            description='ファームのシリアル（USB-UART は /dev/ttyUSB0、Jetson の UART は /dev/ttyTHS1）'),
+            description='ファームのシリアル（USB-UART 変換。/dev/ttyUSB0 か /dev/serial/by-id/... で固定）'),
         DeclareLaunchArgument(
             'input', default_value='gamepad',
             description='操作の入力: gamepad | game_client | none'),

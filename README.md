@@ -18,7 +18,7 @@ ros2 launch rabbits_bringup gamma_sim.launch.py gamepad:=onefun_ps4   # WSL2 + O
 
 # 実機で
 ros2 launch rabbits_bringup gamma.launch.py device:=/dev/ttyUSB0
-ros2 launch rabbits_bringup gamma.launch.py device:=/dev/ttyTHS1 rviz:=true   # Jetson
+ros2 launch rabbits_bringup gamma.launch.py device:=/dev/serial/by-id/usb-FTDI_FT230X_Basic_UART_DP04TJ8I-if00-port0 rviz:=true   # 実機（USB-UART を by-id で固定）
 ```
 
 引数:
