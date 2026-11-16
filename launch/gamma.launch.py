@@ -8,8 +8,11 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import (DeclareLaunchArgument, EmitEvent, IncludeLaunchDescription,
+                            RegisterEventHandler)
 from launch.conditions import IfCondition, UnlessCondition
+from launch.event_handlers import OnProcessExit
+from launch.events import Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import EqualsSubstitution, LaunchConfiguration
 from launch_ros.actions import Node
@@ -73,5 +76,14 @@ def generate_launch_description():
         condition=input_is['game_client'],
     )
 
+    # bridge が終わったら（シリアルが開けない、USB が抜けた）launch ごと終える。
+    # Pi では systemd（robot_ws/gamma の pi/gamma_launch.service）が数秒後に起動し直してつなぎ直す
+    stop_with_bridge = [
+        RegisterEventHandler(OnProcessExit(
+            target_action=node,
+            on_exit=[EmitEvent(event=Shutdown(reason='robot_bridge exited'))]))
+        for node in (bridge_node, bridge_node_for_rviz)
+    ]
+
     return LaunchDescription(
-        args + [bridge_node, bridge_node_for_rviz, gui, gamepad, game_client])
+        args + [bridge_node, bridge_node_for_rviz, gui, gamepad, game_client] + stop_with_bridge)

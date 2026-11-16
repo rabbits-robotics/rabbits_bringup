@@ -31,6 +31,8 @@ ros2 launch rabbits_bringup gamma.launch.py device:=/dev/serial/by-id/usb-FTDI_F
 | `device`（実機） | `/dev/ttyUSB0` | ファームのシリアル |
 | `gamepad` | `dualshock4` | 軸とボタンの番号の組（rabbits_interface の `config/gamepad/<名前>.yaml`。`onefun_ps4` など） |
 
+`gamma.launch.py` は robot_bridge が終了したら（シリアルが開けない、USB が抜けた）launch 全体を終える。Pi では systemd（robot_ws/gamma の `pi/gamma_launch.service`、`Restart=always`）が数秒後に起動し直してつなぎ直す。
+
 `gamma_sim.launch.py` は偽ファームがリンクを作るのを待つため、robot_bridge を 1 秒遅らせて起動する。偽ファームを再起動したら launch 全体を再起動する（bridge だけの再起動は可）。
 
 rviz の表示設定は rabbits_gui の `rviz/gamma.rviz`（Command は不透明、Actual は半透明。固定フレーム `base_footprint`）。launch は install 側のファイルを開くので、rviz で保存したものを残したいときは rabbits_gui の `src` 側へコピーしてコミットする。
