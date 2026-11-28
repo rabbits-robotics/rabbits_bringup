@@ -1,6 +1,9 @@
 """
 gamma の実機を動かす: robot_bridge（実機のシリアル）+ 操作ノード（+ 任意で rviz）.
 
+input:=game_client のときはゲームモジュール（トランシーバーモジュール）の UART を読む
+transceiver_module_bridge も上げる（game_device）。
+
 偽ファームで動かすときは gamma_sim.launch.py。構成の違いは device だけ。
 rviz:=true のときは rabbits_gui の gamma_rviz.launch.py（Command / Actual の 2 体表示）を include する。
 """
@@ -33,6 +36,10 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'input', default_value='gamepad',
             description='操作の入力: gamepad | game_client | none'),
+        DeclareLaunchArgument(
+            'game_device', default_value='/dev/ttyAMA0',
+            description='ゲームモジュールの UART（input:=game_client のとき）。'
+                        'Pi 5 は GPIO14/15 の /dev/ttyAMA0（config.txt に dtparam=uart0=on）'),
         DeclareLaunchArgument(
             'rviz', default_value='false',
             description='rabbits_gui の 2 体表示（ミキサー + robot_state_publisher + rviz2）も起動する'),
@@ -75,15 +82,24 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(os.path.join(interface_launch, 'game_client.launch.py')),
         condition=input_is['game_client'],
     )
+    transceiver_bridge = Node(
+        package='rabbits_bridge',
+        executable='transceiver_module_bridge_node',
+        name='transceiver_module_bridge',
+        output='screen',
+        parameters=[{'device': LaunchConfiguration('game_device'), 'baud': 115200}],
+        condition=input_is['game_client'],
+    )
 
     # bridge が終わったら（シリアルが開けない、USB が抜けた）launch ごと終える。
     # Pi では systemd（robot_ws/gamma の pi/gamma_launch.service）が数秒後に起動し直してつなぎ直す
     stop_with_bridge = [
         RegisterEventHandler(OnProcessExit(
             target_action=node,
-            on_exit=[EmitEvent(event=Shutdown(reason='robot_bridge exited'))]))
-        for node in (bridge_node, bridge_node_for_rviz)
+            on_exit=[EmitEvent(event=Shutdown(reason='a bridge exited'))]))
+        for node in (bridge_node, bridge_node_for_rviz, transceiver_bridge)
     ]
 
     return LaunchDescription(
-        args + [bridge_node, bridge_node_for_rviz, gui, gamepad, game_client] + stop_with_bridge)
+        args + [bridge_node, bridge_node_for_rviz, gui, gamepad, game_client, transceiver_bridge]
+        + stop_with_bridge)

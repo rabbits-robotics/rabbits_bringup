@@ -19,6 +19,7 @@ ros2 launch rabbits_bringup gamma_sim.launch.py gamepad:=onefun_ps4   # WSL2 + O
 # 実機で
 ros2 launch rabbits_bringup gamma.launch.py device:=/dev/ttyUSB0
 ros2 launch rabbits_bringup gamma.launch.py device:=/dev/serial/by-id/usb-FTDI_FT230X_Basic_UART_DP04TJ8I-if00-port0 rviz:=true   # 実機（USB-UART を by-id で固定）
+ros2 launch rabbits_bringup gamma.launch.py device:=/dev/serial/by-id/usb-FTDI_FT230X_Basic_UART_DP04TJ8I-if00-port0 input:=game_client   # 本番の入力（ゲームモジュール。Pi の /dev/ttyAMA0）
 ```
 
 引数:
@@ -29,9 +30,10 @@ ros2 launch rabbits_bringup gamma.launch.py device:=/dev/serial/by-id/usb-FTDI_F
 | `rviz` | sim: `true`、実機: `false` | rviz2 を起動する（実機では 2 体表示の一式ごと） |
 | `link_path`（sim） | `/tmp/gamma_fake` | 偽ファームの pty へのリンク。bridge の `device` に渡す |
 | `device`（実機） | `/dev/ttyUSB0` | ファームのシリアル |
+| `game_device`（実機） | `/dev/ttyAMA0` | ゲームモジュール（トランシーバーモジュール）の UART。`input:=game_client` のときだけ transceiver_module_bridge を上げる。Pi 5 は GPIO14/15 に直結（`config.txt` に `dtparam=uart0=on`） |
 | `gamepad` | `dualshock4` | 軸とボタンの番号の組（rabbits_interface の `config/gamepad/<名前>.yaml`。`onefun_ps4` など） |
 
-`gamma.launch.py` は robot_bridge が終了したら（シリアルが開けない、USB が抜けた）launch 全体を終える。Pi では systemd（robot_ws/gamma の `pi/gamma_launch.service`、`Restart=always`）が数秒後に起動し直してつなぎ直す。
+`gamma.launch.py` は robot_bridge（`input:=game_client` では transceiver_module_bridge も）が終了したら（シリアルが開けない、USB が抜けた）launch 全体を終える。Pi では systemd（robot_ws/gamma の `pi/gamma_launch.service`、`Restart=always`）が数秒後に起動し直してつなぎ直す。
 
 `gamma_sim.launch.py` は偽ファームがリンクを作るのを待つため、robot_bridge を 1 秒遅らせて起動する。偽ファームを再起動したら launch 全体を再起動する（bridge だけの再起動は可）。
 
