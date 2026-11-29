@@ -44,7 +44,17 @@ def generate_launch_description():
             'rviz', default_value='false',
             description='rabbits_gui の 2 体表示（ミキサー + robot_state_publisher + rviz2）も起動する'),
         DeclareLaunchArgument('gamepad', default_value='dualshock4'),
+        DeclareLaunchArgument(
+            'max_omni_vel', default_value='0.4',
+            description='走り（既定）の並進速度 [m/s]。歩き（Ctrl / △）はその walk_scale 倍。fw の上限は 1.0'),
+        DeclareLaunchArgument(
+            'max_omni_rot_vel', default_value='1.0',
+            description='走り（既定）の旋回速度 [rad/s]。fw の上限は 3.0'),
     ]
+    speed_args = {
+        'max_omni_vel': LaunchConfiguration('max_omni_vel'),
+        'max_omni_rot_vel': LaunchConfiguration('max_omni_rot_vel'),
+    }
     input_is = {name: IfCondition(EqualsSubstitution(LaunchConfiguration('input'), name))
                 for name in ('gamepad', 'game_client')}
     with_rviz = IfCondition(LaunchConfiguration('rviz'))
@@ -75,11 +85,12 @@ def generate_launch_description():
 
     gamepad = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(interface_launch, 'gamepad.launch.py')),
-        launch_arguments={'gamepad': LaunchConfiguration('gamepad')}.items(),
+        launch_arguments={'gamepad': LaunchConfiguration('gamepad'), **speed_args}.items(),
         condition=input_is['gamepad'],
     )
     game_client = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(interface_launch, 'game_client.launch.py')),
+        launch_arguments=speed_args.items(),
         condition=input_is['game_client'],
     )
     transceiver_bridge = Node(

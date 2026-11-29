@@ -32,6 +32,7 @@ ros2 launch rabbits_bringup gamma.launch.py device:=/dev/serial/by-id/usb-FTDI_F
 | `device`（実機） | `/dev/ttyUSB0` | ファームのシリアル |
 | `game_device`（実機） | `/dev/ttyAMA0` | ゲームモジュール（トランシーバーモジュール）の UART。`input:=game_client` のときだけ transceiver_module_bridge を上げる。Pi 5 は GPIO14/15 に直結（`config.txt` に `dtparam=uart0=on`） |
 | `gamepad` | `dualshock4` | 軸とボタンの番号の組（rabbits_interface の `config/gamepad/<名前>.yaml`。`onefun_ps4` など） |
+| `max_omni_vel` / `max_omni_rot_vel` | `0.4` m/s / `1.0` rad/s | 走り（既定）の並進・旋回速度。gamepad / game_client の両方に渡す。歩き（Ctrl / △）はその `walk_scale`（0.4）倍。fw の上限は 1.0 m/s / 3.0 rad/s。接地初日は gamma の Pi で 0.2 / 0.5 |
 
 `gamma.launch.py` は robot_bridge（`input:=game_client` では transceiver_module_bridge も）が終了したら（シリアルが開けない、USB が抜けた）launch 全体を終える。Pi では systemd（robot_ws/gamma の `pi/gamma_launch.service`、`Restart=always`）が数秒後に起動し直してつなぎ直す。
 
