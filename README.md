@@ -39,4 +39,4 @@ ros2 launch rabbits_bringup gamma.launch.py device:=/dev/serial/by-id/usb-FTDI_F
 
 rviz の表示設定は rabbits_gui の `rviz/gamma.rviz`（Command は不透明、Actual は半透明。固定フレーム `base_footprint`）。launch は install 側のファイルを開くので、rviz で保存したものを残したいときは rabbits_gui の `src` 側へコピーしてコミットする。
 
-`gamma.repos`: gamma を動かすのに必要なパッケージ一覧（`vcs import src < gamma.repos`）。実機で動いた時点で `vcs export --exact` でコミットを固定する。
+`gamma.repos`: gamma を動かすのに必要なパッケージ一覧（`vcs import src < gamma.repos`）。2026-11-30 に実機で動いた状態のコミットで固定（rabcl は gamma_turret_fw の submodule と同じ 82aab0d）。開発で main を追うなら rabbits_ws の `default_package_list.repos`。更新は rabbits_ws/src で `vcs export --exact src` の出力を写す。

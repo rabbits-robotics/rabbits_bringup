@@ -2,32 +2,32 @@ repositories:
   rabcl:
     type: git
     url: https://github.com/rabbits-robotics/rabcl.git
-    version: main
+    version: 82aab0d1332abed90c56ad9b27d8c9afb368c644
   rabcl_ros2:
     type: git
     url: https://github.com/rabbits-robotics/rabcl_ros2.git
-    version: main
+    version: 7d872bab8ecb088ef812bd24d71090abd7f2109b
   rabbits_msgs:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_msgs.git
-    version: main
+    version: b117b6c242aa300da94484b45207f837508e7506
   rabbits_bridge:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_bridge.git
-    version: main
+    version: ee04dda27718c8e9441c85acea31335f065dee4c
   rabbits_interface:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_interface.git
-    version: main
+    version: 049b601fe3440685381d9ad476137dd758beaf13
   rabbits_description:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_description.git
-    version: main
+    version: 832a735887128622e3dc2f9e4ff84aaf04baef09
   rabbits_sim:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_sim.git
-    version: main
+    version: 62bf267460a0b420e906802cc32be6ff5c0a56f8
   rabbits_gui:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_gui.git
-    version: main
+    version: 57424e3ecd021083216c430184b98dd2d6ef964b
