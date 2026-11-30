@@ -14,7 +14,7 @@ repositories:
   rabbits_bridge:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_bridge.git
-    version: ee04dda27718c8e9441c85acea31335f065dee4c
+    version: 27accc2efe966c0021ea199f247e94f044025174
   rabbits_interface:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_interface.git
