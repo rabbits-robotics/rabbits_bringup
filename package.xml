@@ -10,6 +10,7 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <exec_depend>ros2launch</exec_depend>
+  <exec_depend>ros2bag</exec_depend>
   <exec_depend>rabbits_bridge</exec_depend>
   <exec_depend>rabbits_description</exec_depend>
   <exec_depend>rabbits_gui</exec_depend>
