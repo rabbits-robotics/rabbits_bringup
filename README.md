@@ -10,7 +10,7 @@
 |---|---|
 | `launch/gamma.launch.py` | 実機。robot_bridge と操作ノードを起動する。`rviz:=true` で rabbits_gui の表示一式も起動する |
 | `launch/gamma_sim.launch.py` | 実機なし。偽ファーム（rabbits_sim）、robot_bridge、rabbits_gui の表示一式、操作ノードを起動する |
-| `launch/gamma_replay.launch.py` | 記録した bag の見直し。再生用 bag を作り（rabbits_gui の `replay_bake`）、プレーヤーと、rabbits_gui の再生の表示一式を起動する |
+| `launch/gamma_replay.launch.py` | 記録した bag の見直し。再生用 bag を作り（rabbits_gui の `replay_bake`）、プレーヤーと、rabbits_gui の再生の表示一式を起動する。再生用 bag には、床の上の位置と向き（オドメトリ）も足す。車輪径などの定数は rabbits_sim の gamma の設定から、関節名は rabbits_gui の gamma の設定から渡す |
 | `gamma.repos` | gamma を動かすのに必要なパッケージを、実機で動いたコミットで固定したもの |
 
 ## 使い方
