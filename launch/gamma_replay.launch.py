@@ -4,7 +4,8 @@ gamma の記録した bag を rviz で見直す: 焼き込み → プレーヤ�
   1. replay_bake（rabbits_gui）: 元の bag から再生用 bag（<bag>.replay）と索引を作る。最新のものがあれば何もしない
   2. 焼き込みが成功したら:
      ros2 bag play <bag>.replay（--loop、--clock、一時停止で開始、joint_states → motor_joint_states）
-     rabbits_gui の gamma_replay_view.launch.py（Command / Actual の 2 体 + 再生パネルつきの rviz2、sim time）
+     rabbits_gui の gamma_replay_view.launch.py（sim time。rviz2 に Command / Actual の 2 体、
+     グラフ、テキスト、入力パネル、再生パネルを出す）
 
 焼き込みが失敗したとき、プレーヤーが終わったとき、rviz2 を閉じたときは、launch 全体を終える。
 再生の操作（再生 / 一時停止、速度、シーク）は rviz の再生パネルから行う。

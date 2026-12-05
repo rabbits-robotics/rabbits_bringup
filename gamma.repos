@@ -6,15 +6,15 @@ repositories:
   rabcl_ros2:
     type: git
     url: https://github.com/rabbits-robotics/rabcl_ros2.git
-    version: 7d872bab8ecb088ef812bd24d71090abd7f2109b
+    version: 41c62bcd7d592767a17a07b3ef7366e0fc0ad945
   rabbits_msgs:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_msgs.git
-    version: b117b6c242aa300da94484b45207f837508e7506
+    version: f6daeacb5b4c7c92fa5b8c8be1a135df0723633d
   rabbits_bridge:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_bridge.git
-    version: 27accc2efe966c0021ea199f247e94f044025174
+    version: 640d4302de986a366c0a05ff4546caf854ea5f0f
   rabbits_interface:
     type: git
     url: https://github.com/rabbits-robotics/rabbits_interface.git
