@@ -3,7 +3,7 @@ gamma の記録した bag を rviz で見直す: 焼き込み → プレーヤ�
 
   1. replay_bake（rabbits_gui）: 元の bag から再生用 bag（<bag>.replay）と索引を作る。最新のものがあれば何もしない。
      オドメトリ（床の上の位置と向き）も足す。車輪径などの定数は、偽ファームの設定（rabbits_sim の
-     config/gamma.yaml）から、車輪と首の関節名は rabbits_gui の config/gamma.yaml から渡す
+     config/gamma.yaml）から、車輪の関節名は rabbits_gui の config/gamma.yaml から渡す
   2. 焼き込みが成功したら:
      ros2 bag play <bag>.replay（--loop、--clock、一時停止で開始、joint_states → motor_joint_states）
      rabbits_gui の gamma_replay_view.launch.py（sim time。rviz2 に Command / Actual の 2 体、
@@ -55,7 +55,7 @@ def launch_setup(context):
         name='replay_bake',
         output='screen',
         parameters=[
-            # 車輪と首の関節名（replay_bake: の節）
+            # 車輪の関節名（replay_bake: の節）
             os.path.join(get_package_share_directory('rabbits_gui'), 'config', 'gamma.yaml'),
             load_sim_constants(),
             {
